@@ -26,7 +26,7 @@ Eine Beispiel-Karte für das Lovelace-Dashboard findest Du in der Datei [simple_
 
 Ideen oder Bug Reports kannst Du [hier](issues/) eintragen.
 
-Copyright (c) 2023–2025 by [Jean Pierre Wenzel](https://github.com/jpwenzel/).
+Copyright (c) 2023–2026 by [Jean Pierre Wenzel](https://github.com/jpwenzel/).
 
 Weitere Infos findest Du hier:
 
