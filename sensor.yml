@@ -2,7 +2,7 @@ sensor:
   - name: StromGedacht status code
     unique_id: stromgedacht_status_code
     platform: rest
-    resource_template: "https://api.stromgedacht.de/v1/now?zip={{ states('input_text.stromgedacht_zip_code') | default('76131') }}"
+    resource_template: "https://api.stromgedacht.de/v1/now?zip={{ states('input_text.stromgedacht_zip_code') if states('input_text.stromgedacht_zip_code') is match('^[0-9]{5}$') else '76131' }}"
     headers:
       User-Agent: HomeAssistant
       Content-Type: application/json
@@ -26,7 +26,7 @@ sensor:
     unique_id: stromgedacht_load_forecast
     platform: rest
     resource_template: >-
-      {% set zip = states('input_text.stromgedacht_zip_code') if has_value('input_text.stromgedacht_zip_code') else '76131' %}
+      {% set zip = states('input_text.stromgedacht_zip_code') if states('input_text.stromgedacht_zip_code') is match('^[0-9]{5}$') else '76131' %}
       https://api.stromgedacht.de/v1/forecast?zip={{ zip }}&from={{ utcnow().strftime('%Y-%m-%dT00:00:00Z') }}&to={{ (utcnow() + timedelta(days=1)).strftime('%Y-%m-%dT23:45:00Z') }}
     scan_interval: 3600
     headers:
@@ -62,7 +62,7 @@ template:
       - action: rest_command.stromgedacht_states
         data:
           zip: >-
-            {{ states('input_text.stromgedacht_zip_code') if has_value('input_text.stromgedacht_zip_code') else '76131' }}
+            {{ states('input_text.stromgedacht_zip_code') if states('input_text.stromgedacht_zip_code') is match('^[0-9]{5}$') else '76131' }}
         response_variable: response
     sensor:
       - name: StromGedacht status forecast
