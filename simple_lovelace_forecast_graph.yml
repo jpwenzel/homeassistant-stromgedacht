@@ -1,0 +1,35 @@
+# Requires the custom card "apexcharts-card" (https://github.com/RomRider/apexcharts-card)
+type: custom:apexcharts-card
+header:
+  show: true
+  title: StromGedacht load forecast (MW)
+graph_span: 48h
+span:
+  start: day
+now:
+  show: true
+  label: Now
+apex_config:
+  yaxis:
+    decimalsInFloat: 0
+series:
+  - entity: sensor.stromgedacht_load_forecast
+    name: Residual load
+    type: line
+    color: orange
+    stroke_width: 2
+    extend_to: false
+    show:
+      legend_value: false
+    data_generator: |
+      return entity.attributes.residualLoad.map((entry) => [new Date(entry.dateTime).getTime(), entry.value]);
+  - entity: sensor.stromgedacht_load_forecast
+    name: Supergreen threshold
+    type: line
+    color: lawngreen
+    stroke_width: 2
+    extend_to: false
+    show:
+      legend_value: false
+    data_generator: |
+      return entity.attributes.superGreenThreshold.map((entry) => [new Date(entry.dateTime).getTime(), entry.value]);

@@ -1,0 +1,14 @@
+type: markdown
+title: StromGedacht forecast
+content: |-
+  {% set segments = state_attr('sensor.stromgedacht_status_forecast', 'segments') %}
+  {% set icons = { -1: '⚡ Supergreen', 1: '🟢 Green', 3: '🟠 Orange', 4: '🔴 Red' } %}
+  {% if segments %}
+  | From | To | Status |
+  | :--- | :--- | :--- |
+  {% for s in segments if as_datetime(s['to']) > now() -%}
+  | {{ as_local(as_datetime(s['from'])).strftime('%d.%m. %H:%M') }} | {{ as_local(as_datetime(s['to'])).strftime('%d.%m. %H:%M') }} | {{ icons.get(s['state'], s['state']) }} |
+  {% endfor %}
+  {% else %}
+  No forecast data available.
+  {% endif %}
