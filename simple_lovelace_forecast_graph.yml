@@ -3,7 +3,7 @@ type: custom:apexcharts-card
 header:
   show: true
   title: StromGedacht load forecast (MW)
-graph_span: 48h
+graph_span: 24h
 span:
   start: day
 now:

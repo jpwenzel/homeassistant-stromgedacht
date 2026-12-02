@@ -33,14 +33,14 @@ Eine Beispiel-Karte für das Lovelace-Dashboard findest Du in der Datei [simple_
 [sensor.yml](sensor.yml) definiert zusätzlich zwei Sensoren (Home Assistant 2024.10 oder neuer):
 
 - `sensor.stromgedacht_status_forecast`: Der Zustand ist der aktuelle Statuscode. Das Attribut `segments` enthält die Statusabschnitte (`from`, `to`, `state`) der nächsten 48 Stunden. Unbekannte Abschnitte (`-99`) werden entfernt. Aktualisiert wird stündlich, beim Start und bei Änderung der PLZ.
-- `sensor.stromgedacht_load_forecast`: Der Zustand ist die aktuelle Residuallast in MW. Die Attribute `load`, `renewableEnergy`, `residualLoad` und `superGreenThreshold` enthalten die Werte für heute und morgen (UTC) im 15-Minuten-Raster. Aktualisiert wird stündlich; eine geänderte PLZ wirkt bei der nächsten Aktualisierung.
+- `sensor.stromgedacht_load_forecast`: Der Zustand ist die aktuelle Residuallast in MW. Die Attribute `load`, `renewableEnergy`, `residualLoad` und `superGreenThreshold` enthalten die Werte für heute und morgen (UTC) im 15-Minuten-Raster. Aktualisiert wird täglich ab 18:00 Uhr (Ortszeit) mit einer zufälligen Verzögerung von 10 Sekunden bis 5 Minuten, damit die Anfragen nicht alle zur gleichen Zeit bei der API eingehen. Die API hat die Vorhersage für den Folgetag dann veröffentlicht. Bei einer Änderung der PLZ wird sofort aktualisiert. Die Vorhersage reicht damit bis zum Ende des Folgetags.
 
-[sensor.yml](sensor.yml) enthält dafür die Abschnitte `sensor:`, `rest_command:` und `template:`. Falls es einen dieser Abschnitte in Deiner Konfiguration schon gibt, füge die Einträge dort ein (oder binde die Datei als Package ein).
+[sensor.yml](sensor.yml) enthält dafür die Abschnitte `sensor:`, `rest_command:`, `template:` und `automation:`. Falls es einen dieser Abschnitte in Deiner Konfiguration schon gibt, füge die Einträge dort ein (oder binde die Datei als Package ein).
 
 Karten für das Dashboard:
 
 - [simple_lovelace_forecast.yml](simple_lovelace_forecast.yml): Tabelle der Statusabschnitte, nur mit eingebauten Karten.
-- [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): Diagramm von Residuallast und Supergrün-Schwelle. Benötigt [apexcharts-card](https://github.com/RomRider/apexcharts-card) (Installation z.B. über HACS).
+- [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): Diagramm von Residuallast und Supergrün-Schwelle für den aktuellen Tag. Benötigt [apexcharts-card](https://github.com/RomRider/apexcharts-card) (Installation z.B. über HACS).
 
 ![Status-Tabelle der Vorhersage](lovelace_status_forecast.png)
 
@@ -98,14 +98,14 @@ You can find a simple gauge to be used with the Lovelace dashboard in [simple_lo
 [sensor.yml](sensor.yml) defines two additional sensors (Home Assistant 2024.10 or newer):
 
 - `sensor.stromgedacht_status_forecast`: The state is the current status code. The attribute `segments` lists the status segments (`from`, `to`, `state`) for the next 48 hours. Unknown segments (`-99`) are removed. It updates hourly, on startup, and when the ZIP code changes.
-- `sensor.stromgedacht_load_forecast`: The state is the current residual load in MW. The attributes `load`, `renewableEnergy`, `residualLoad` and `superGreenThreshold` hold the values for today and tomorrow (UTC) in 15-minute steps. It updates hourly; a changed ZIP code applies at the next update.
+- `sensor.stromgedacht_load_forecast`: The state is the current residual load in MW. The attributes `load`, `renewableEnergy`, `residualLoad` and `superGreenThreshold` hold the values for today and tomorrow (UTC) in 15-minute steps. It updates daily at 18:00 local time plus a random delay of 10 seconds to 5 minutes, so that requests from many installations are spread out, after the API has published the next day's forecast. A ZIP code change updates it immediately. This way the forecast reaches until the end of the next day.
 
-For this, [sensor.yml](sensor.yml) contains the sections `sensor:`, `rest_command:` and `template:`. If your configuration already has one of these sections, add the entries there (or include the file as a package).
+For this, [sensor.yml](sensor.yml) contains the sections `sensor:`, `rest_command:`, `template:` and `automation:`. If your configuration already has one of these sections, add the entries there (or include the file as a package).
 
 Dashboard cards:
 
 - [simple_lovelace_forecast.yml](simple_lovelace_forecast.yml): table of status segments, using built-in cards only.
-- [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): graph of residual load and supergreen threshold. Requires [apexcharts-card](https://github.com/RomRider/apexcharts-card) (installable e.g. through HACS).
+- [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): graph of residual load and supergreen threshold for the current day. Requires [apexcharts-card](https://github.com/RomRider/apexcharts-card) (installable e.g. through HACS).
 
 ![Status table of the forecast](lovelace_status_forecast.png)
 
