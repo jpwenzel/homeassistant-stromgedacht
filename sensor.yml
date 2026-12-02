@@ -30,9 +30,12 @@ sensor:
       - residualLoad
       - superGreenThreshold
     unit_of_measurement: MW
+    # Without data for the ZIP code (e.g. EWE NETZ area) the API answers 404 with a
+    # plain JSON string; the state is then unknown.
     value_template: >-
       {% set now_utc = utcnow().strftime('%Y-%m-%dT%H:%M:%SZ') %}
-      {% set past = value_json['residualLoad'] | selectattr('dateTime', 'le', now_utc) | list %}
+      {% set series = value_json['residualLoad'] if value_json is defined and value_json is mapping else [] %}
+      {% set past = series | selectattr('dateTime', 'le', now_utc) | list %}
       {{ (past | last)['value'] if past else none }}
 
 # The status forecast uses a trigger-based template sensor instead of the REST

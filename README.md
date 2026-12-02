@@ -2,16 +2,30 @@ _(Find the [English project description](#stromgedacht-api-sensor-for-home-assis
 
 ## StromGedacht API-Sensor für Home Assistant
 
-In der Datei [sensor.yml](sensor.yml) wird ein Sensor definiert, der die Status-Daten von der StromGedacht API (Netzauslastung bei TransnetBW) abfragt.
+Die Datei [sensor.yml](sensor.yml) bindet die [StromGedacht API](https://www.stromgedacht.de/api-docs) in Home Assistant ein. [StromGedacht](https://www.stromgedacht.de/) ist ein Angebot von TransnetBW (Baden-Württemberg), an dem seit 2026 auch EWE NETZ (Teile Niedersachsens) beteiligt ist. Du kannst die API für Postleitzahlen im Netzgebiet von TransnetBW in Baden-Württemberg und im Netzgebiet von EWE NETZ in Niedersachsen nutzen. Die Werte gelten für die von Dir eingestellte Postleitzahl:
 
-Diese Information kannst Du nutzen, um z.B. temporär das Laden Deines Elektroautos an der Wallbox während einer Hochlastphase zu pausieren. Damit ermöglichst Du dem Netzbetreiber einen einfacherern Lastausgleich. Beim Wert "supergrün" wird ein hoher Anteil der Stromerzeugung durch CO2-neutrale Energiequellen wie Wind und Sonne gedeckt, daher ist es sinnvoll, planbaren Verbrauch in diese Zeiten zu verschieben.
+- **Aktueller Status** als Code und als Text auf Deutsch oder Englisch
+- **Statusprognose** für den aktuellen Tag, ab 18 Uhr auch für den Folgetag
+- **Lastprognose** mit Last, erneuerbarer Erzeugung, Residuallast und Supergrün-Schwelle (nur im Netzgebiet von TransnetBW)
 
-Mögliche Werte des Sensors sind:
+### Wofür Du die Informationen nutzen kannst
 
-- `-1`= supergrün
-- `1` = grün
-- `3` = orange
-- `4` = rot
+Du kannst damit z.B.
+
+- das Laden Deines Elektroautos an der eigenen Wallbox während einer Orange- oder Rot-Phase pausieren
+- das Laden des eigenen Hausakkus höher priorisieren als das Einspeisen, wenn ohnehin schon ausreichend PV-Strom im Netz vorhanden ist
+- den Hausakku in einer Grün- oder Supergrün-Phase mit Strom aus dem Netz laden, um während einer Orange-Phase den eigenen Haushalt aus dem Akku statt aus dem Stromnetz zu versorgen
+- Waschmaschine, Trockner oder Spülmaschine bevorzugt in Supergrün-Phasen starten
+
+Das lohnt sich laut StromGedacht aus mehreren Gründen:
+
+- **Erneuerbare Energien nutzen:** In Supergrün-Phasen steht besonders viel Strom aus erneuerbaren Quellen wie Wind und Sonne zur Verfügung. Planbaren Verbrauch solltest Du möglichst in diese Zeiten verschieben.
+- **Netz entlasten:** Im Netzgebiet von TransnetBW hilft ein geringerer Verbrauch in Orange-Phasen, Netzengpässe zu vermeiden. Im Netzgebiet von EWE NETZ zeigt Orange an, dass regional weniger erneuerbarer Strom verfügbar ist.
+- **CO2 und Kosten:** Du kannst dazu beitragen, CO2-intensive Stromerzeugung und die Kosten von Netzengpässen für die Allgemeinheit zu reduzieren.
+
+Eine Orange-Phase bedeutet nicht, dass die Stromversorgung gefährdet ist. Rot steht dagegen für einen vorhergesagten Strommangel: Dann reicht die Kraftwerksleistung nicht aus, um die Nachfrage in der Region zu decken.
+
+Die API ist laut [Nutzungsbedingungen](https://www.stromgedacht.de/api-info/nutzungsbedingungen) kostenlos, aber nur für private, nicht kommerzielle Zwecke und auf sechs Lesezugriffe pro Minute begrenzt. Wenn Du die Daten weitergibst, musst Du als Quelle „StromGedacht“ und den Netzbetreiber nennen.
 
 ### Einrichtung
 
@@ -24,16 +38,36 @@ Eine Beispiel-Karte für das Lovelace-Dashboard findest Du in der Datei [simple_
 
 ![Lovelace Dashboard Karte](lovelace_gauge.png)
 
+### Werte des Sensors
+
+Mögliche Werte des Sensors sind:
+
+- `-1`= supergrün
+- `1` = grün
+- `3` = orange
+- `4` = rot
+
+
+### Genutzte API-Endpunkte
+
+| Endpunkt | Sensor | Grenzen laut API-Dokumentation |
+| --- | --- | --- |
+| `/v1/now` | `sensor.stromgedacht_status_code` | nur der gegenwärtige Zeitpunkt |
+| `/v1/statesRelative` | `sensor.stromgedacht_status_forecast` | maximal 4 Tage zurück und 2 Tage voraus; der Sensor fragt 48 Stunden voraus ab |
+| `/v1/forecast` | `sensor.stromgedacht_load_forecast` | historische Daten und maximal 1 Tag voraus |
+
+Außerdem gibt es `/v1/states` für einen frei wählbaren Zeitraum (maximal 4 Tage zurück und 2 Tage voraus). Diesen Endpunkt und die Abfrage vergangener Werte nutzt das Projekt nicht.
+
 ### Sprache der Statusmeldung
 
 `sensor.stromgedacht_status_message` zeigt den Status als Text. Die Sprache wählst Du über den Helper `input_select.stromgedacht_language` (`English` oder `Deutsch`, Standard ist `English`). Home Assistant stellt die eingestellte Systemsprache in Templates nicht bereit, deshalb ist die Auswahl ein eigener Helper. Alle Texte stehen gesammelt im Block `texts` in [sensor.yml](sensor.yml); weitere Sprachen lassen sich dort und im Helper ergänzen. Für unbekannte Sprachen oder fehlende Texte wird Englisch verwendet.
 
-### Vorhersage (48 Stunden)
+### Vorhersage (heute und morgen)
 
 [sensor.yml](sensor.yml) definiert zusätzlich zwei Sensoren (Home Assistant 2024.10 oder neuer):
 
-- `sensor.stromgedacht_status_forecast`: Der Zustand ist der aktuelle Statuscode. Das Attribut `segments` enthält die Statusabschnitte (`from`, `to`, `state`) der nächsten 48 Stunden. Unbekannte Abschnitte (`-99`) werden entfernt. Aktualisiert wird stündlich, beim Start und bei Änderung der PLZ.
-- `sensor.stromgedacht_load_forecast`: Der Zustand ist die aktuelle Residuallast in MW. Die Attribute `load`, `renewableEnergy`, `residualLoad` und `superGreenThreshold` enthalten die Werte für heute und morgen (UTC) im 15-Minuten-Raster. Aktualisiert wird täglich ab 18:00 Uhr (Ortszeit) mit einer zufälligen Verzögerung von 10 Sekunden bis 5 Minuten, damit die Anfragen nicht alle zur gleichen Zeit bei der API eingehen. Die API hat die Vorhersage für den Folgetag dann veröffentlicht. Bei einer Änderung der PLZ wird sofort aktualisiert. Die Vorhersage reicht damit bis zum Ende des Folgetags.
+- `sensor.stromgedacht_status_forecast`: Der Zustand ist der aktuelle Statuscode. Das Attribut `segments` enthält die Statusabschnitte (`from`, `to`, `state`) des aktuellen Tages, ab 18 Uhr auch des Folgetags. Unbekannte Abschnitte (`-99`) werden entfernt. Aktualisiert wird stündlich, beim Start und bei Änderung der PLZ.
+- `sensor.stromgedacht_load_forecast`: Der Zustand ist die aktuelle Residuallast in MW. Die Attribute `load`, `renewableEnergy`, `residualLoad` und `superGreenThreshold` enthalten die Werte für heute und morgen (UTC) im 15-Minuten-Raster. Aktualisiert wird täglich ab 18:00 Uhr (Ortszeit) mit einer zufälligen Verzögerung von 10 Sekunden bis 5 Minuten, damit die Anfragen nicht alle zur gleichen Zeit bei der API eingehen. Die API hat die Vorhersage für den Folgetag dann veröffentlicht. Bei einer Änderung der PLZ wird sofort aktualisiert. Die Vorhersage reicht damit bis zum Ende des Folgetags. Für Postleitzahlen im Netzgebiet von EWE NETZ liefert die API derzeit keine Lastprognose; der Sensor ist dann „unbekannt“ und das Diagramm bleibt leer.
 
 [sensor.yml](sensor.yml) enthält dafür die Abschnitte `sensor:`, `rest_command:`, `template:` und `automation:`. Falls es einen dieser Abschnitte in Deiner Konfiguration schon gibt, füge die Einträge dort ein (oder binde die Datei als Package ein).
 
@@ -61,15 +95,36 @@ Copyright (c) 2023–2026 by [Jean Pierre Wenzel](https://github.com/jpwenzel/).
 
 Weitere Infos findest Du hier:
 
-- StromGedacht (TransnetBW): <https://www.stromgedacht.de/>
+- StromGedacht (TransnetBW, EWE NETZ): <https://www.stromgedacht.de/>
 - StromGedacht API-Dokumentation: <https://api.stromgedacht.de/>
 - Home Assistant Sensor-Konfiguration: <https://www.home-assistant.io/integrations/sensor/>
 
 ## StromGedacht API sensor for Home Assistant
 
-Use the sensor defined in [sensor.yml](sensor.yml) to provide information about TransNet electrical grid load.
+[sensor.yml](sensor.yml) brings the [StromGedacht API](https://www.stromgedacht.de/api-docs) into Home Assistant. [StromGedacht](https://www.stromgedacht.de/) is a service by TransnetBW (Baden-Württemberg), which EWE NETZ (parts of Lower Saxony) joined in 2026. You can use the API for ZIP codes in the TransnetBW grid area in Baden-Württemberg and in the EWE NETZ grid area in Lower Saxony. The values apply to the ZIP code you configure:
 
-Based on this load, you can decide to temporarily turn of energy consuming devices, e.g., your EV car charger, to allow for easier grid balancing for the provider. The value "supergreen" indicates an increased share of CO2-neutral sources in power production, e.g., by solar panels and wind turbines, and power consumption should probably be expedited/postponed to this time frame.
+- **Current status** as a code and as a text in English or German
+- **Status forecast** for the current day, and from 18:00 also for the next day
+- **Load forecast** with load, renewable generation, residual load and supergreen threshold (TransnetBW grid area only)
+
+### What you can use this for
+
+For example, you can
+
+- pause charging your electric car at your own wallbox during an orange or red phase
+- give charging your home battery priority over feeding into the grid when there is already plenty of solar power in the grid
+- charge your home battery from the grid during a green or supergreen phase, and then power your home from the battery instead of the grid during an orange phase
+- preferably start your washing machine, dryer or dishwasher during supergreen phases
+
+According to StromGedacht, this is worthwhile for several reasons:
+
+- **Use renewable energy:** During supergreen phases, a particularly large amount of power from renewable sources such as wind and sun is available. Move flexible consumption into these times where possible.
+- **Relieve the grid:** In the TransnetBW grid area, consuming less during orange phases helps to avoid grid congestion. In the EWE NETZ grid area, orange indicates that less renewable power is available in the region.
+- **CO2 and cost:** You can help reduce CO2-intensive power generation and the cost of grid congestion to the general public.
+
+An orange phase does not mean that the power supply is at risk. Red, however, stands for a forecast power shortage: there is not enough power plant capacity to meet the demand in the region.
+
+According to the [terms of use](https://www.stromgedacht.de/api-info/nutzungsbedingungen) (German), the API is free of charge, but only for private, non-commercial purposes, and limited to six read requests per minute. If you pass on the data, you must name "StromGedacht" and the grid operator as the source.
 
 Available states are:
 
@@ -89,16 +144,26 @@ You can find a simple gauge to be used with the Lovelace dashboard in [simple_lo
 
 ![Lovelace Dashboard card](lovelace_gauge.png)
 
+### API endpoints used
+
+| Endpoint | Sensor | Limits according to the API documentation |
+| --- | --- | --- |
+| `/v1/now` | `sensor.stromgedacht_status_code` | the present moment only |
+| `/v1/statesRelative` | `sensor.stromgedacht_status_forecast` | at most 4 days back and 2 days ahead; the sensor requests 48 hours ahead |
+| `/v1/forecast` | `sensor.stromgedacht_load_forecast` | historical data and at most 1 day ahead |
+
+There is also `/v1/states` for a freely chosen period (at most 4 days back and 2 days ahead). This project uses neither that endpoint nor queries for past values.
+
 ### Status message language
 
 `sensor.stromgedacht_status_message` shows the status as text. Choose its language with the helper `input_select.stromgedacht_language` (`English` or `Deutsch`, default `English`). Home Assistant does not expose its configured system language to templates, so the choice is a helper of its own. All texts are kept together in the `texts` block in [sensor.yml](sensor.yml); add further languages there and in the helper. Unknown languages and missing texts fall back to English.
 
-### Forecast (48 hours)
+### Forecast (today and tomorrow)
 
 [sensor.yml](sensor.yml) defines two additional sensors (Home Assistant 2024.10 or newer):
 
-- `sensor.stromgedacht_status_forecast`: The state is the current status code. The attribute `segments` lists the status segments (`from`, `to`, `state`) for the next 48 hours. Unknown segments (`-99`) are removed. It updates hourly, on startup, and when the ZIP code changes.
-- `sensor.stromgedacht_load_forecast`: The state is the current residual load in MW. The attributes `load`, `renewableEnergy`, `residualLoad` and `superGreenThreshold` hold the values for today and tomorrow (UTC) in 15-minute steps. It updates daily at 18:00 local time plus a random delay of 10 seconds to 5 minutes, so that requests from many installations are spread out, after the API has published the next day's forecast. A ZIP code change updates it immediately. This way the forecast reaches until the end of the next day.
+- `sensor.stromgedacht_status_forecast`: The state is the current status code. The attribute `segments` lists the status segments (`from`, `to`, `state`) for the current day, and from 18:00 also for the next day. Unknown segments (`-99`) are removed. It updates hourly, on startup, and when the ZIP code changes.
+- `sensor.stromgedacht_load_forecast`: The state is the current residual load in MW. The attributes `load`, `renewableEnergy`, `residualLoad` and `superGreenThreshold` hold the values for today and tomorrow (UTC) in 15-minute steps. It updates daily at 18:00 local time plus a random delay of 10 seconds to 5 minutes, so that requests from many installations are spread out, after the API has published the next day's forecast. A ZIP code change updates it immediately. This way the forecast reaches until the end of the next day. For ZIP codes in the EWE NETZ grid area, the API currently provides no load forecast; the sensor is then unknown and the graph stays empty.
 
 For this, [sensor.yml](sensor.yml) contains the sections `sensor:`, `rest_command:`, `template:` and `automation:`. If your configuration already has one of these sections, add the entries there (or include the file as a package).
 
@@ -126,6 +191,6 @@ Copyright (c) 2023–2026 by [Jean Pierre Wenzel](https://github.com/jpwenzel/).
 
 More info:
 
-- StromGedacht (TransnetBW): <https://www.stromgedacht.de/>
+- StromGedacht (TransnetBW, EWE NETZ): <https://www.stromgedacht.de/>
 - StromGedacht API documentation: <https://api.stromgedacht.de/>
 - Home Assistant sensor configuration: <https://www.home-assistant.io/integrations/sensor/>
