@@ -11,14 +11,17 @@ sensor:
     value_template: >
       {{ value_json['state'] }}
 
-  # Forecast series (MW) for today and tomorrow (UTC); state = current residual load
+  # Forecast series (MW) for today and tomorrow (UTC); state = current residual load.
+  # Refreshed once a day by the automation at the end of this file, shortly after
+  # the API publishes the next day's forecast at 18:00 local time.
   - name: StromGedacht load forecast
     unique_id: stromgedacht_load_forecast
     platform: rest
     resource_template: >-
       {% set zip = states('input_text.stromgedacht_zip_code') if states('input_text.stromgedacht_zip_code') is match('^[0-9]{5}$') else '76131' %}
       https://api.stromgedacht.de/v1/forecast?zip={{ zip }}&from={{ utcnow().strftime('%Y-%m-%dT00:00:00Z') }}&to={{ (utcnow() + timedelta(days=1)).strftime('%Y-%m-%dT23:45:00Z') }}
-    scan_interval: 3600
+    # Fallback only; the automation below does the regular updates.
+    scan_interval: 86400
     headers:
       User-Agent: HomeAssistant
     json_attributes:
@@ -92,3 +95,25 @@ template:
         attributes:
           segments: >-
             {{ response['content']['states'] | rejectattr('state', 'eq', -99) | list }}
+
+# The load forecast is refreshed daily at 18:00 local time, plus a random delay of
+# 10 s to 5 min, when the API has published the next day's values. The delay spreads
+# the requests of all installations. A ZIP code change refreshes immediately.
+automation:
+  - alias: StromGedacht load forecast update
+    unique_id: stromgedacht_load_forecast_update
+    triggers:
+      - trigger: time
+        at: "18:00:00"
+        id: daily
+      - trigger: state
+        entity_id: input_text.stromgedacht_zip_code
+        id: zip
+    actions:
+      - if: "{{ trigger.id == 'daily' }}"
+        then:
+          - delay:
+              seconds: "{{ range(10, 301) | random }}"
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.stromgedacht_load_forecast
