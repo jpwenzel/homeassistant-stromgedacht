@@ -24,6 +24,10 @@ Eine Beispiel-Karte für das Lovelace-Dashboard findest Du in der Datei [simple_
 
 ![Lovelace Dashboard Karte](lovelace_gauge.png)
 
+### Sprache der Statusmeldung
+
+`sensor.stromgedacht_status_message` zeigt den Status als Text. Die Sprache wählst Du über den Helper `input_select.stromgedacht_language` (`English` oder `Deutsch`, Standard ist `English`). Home Assistant stellt die eingestellte Systemsprache in Templates nicht bereit, deshalb ist die Auswahl ein eigener Helper. Alle Texte stehen gesammelt im Block `texts` in [sensor.yml](sensor.yml); weitere Sprachen lassen sich dort und im Helper ergänzen. Für unbekannte Sprachen oder fehlende Texte wird Englisch verwendet.
+
 ### Vorhersage (48 Stunden)
 
 [sensor.yml](sensor.yml) definiert zusätzlich zwei Sensoren (Home Assistant 2024.10 oder neuer):
@@ -84,6 +88,10 @@ Available states are:
 You can find a simple gauge to be used with the Lovelace dashboard in [simple_lovelace_gauge.yml](simple_lovelace_gauge.yml).
 
 ![Lovelace Dashboard card](lovelace_gauge.png)
+
+### Status message language
+
+`sensor.stromgedacht_status_message` shows the status as text. Choose its language with the helper `input_select.stromgedacht_language` (`English` or `Deutsch`, default `English`). Home Assistant does not expose its configured system language to templates, so the choice is a helper of its own. All texts are kept together in the `texts` block in [sensor.yml](sensor.yml); add further languages there and in the helper. Unknown languages and missing texts fall back to English.
 
 ### Forecast (48 hours)
 
