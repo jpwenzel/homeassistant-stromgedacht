@@ -1,3 +1,10 @@
+input_select:
+  stromgedacht_language:
+    name: StromGedacht language
+    options:
+      - English
+      - Deutsch
+
 input_text:
   stromgedacht_zip_code:
     name: StromGedacht ZIP code

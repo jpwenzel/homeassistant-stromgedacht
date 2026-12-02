@@ -10,16 +10,6 @@ sensor:
       - state
     value_template: >
       {{ value_json['state'] }}
-  - name: StromGedacht status message
-    platform: template
-    value_template: >-
-      {% set mapper = {
-          '-1' : 'Ideally use electricity now',
-          '1' : 'Normal operation',
-          '3' : 'Reduce consumption (save cost & CO2)',
-          '4' : 'Reduce consumption (prevent power shortfalls)' } %}
-      {% set state = states('sensor.stromgedacht_status_code') %}
-      {{ mapper[state] if state in mapper else 'N/A' }}
 
   # Forecast series (MW) for today and tomorrow (UTC); state = current residual load
   - name: StromGedacht load forecast
@@ -51,6 +41,30 @@ rest_command:
       User-Agent: HomeAssistant
 
 template:
+  # Human-readable status message. All texts live in the `texts` constant below;
+  # to add a language, add another block and a matching option to the helper
+  # input_select.stromgedacht_language. Unknown languages and missing codes fall
+  # back to English.
+  - sensor:
+      - name: StromGedacht status message
+        unique_id: stromgedacht_status_message
+        state: >-
+          {% set texts = {
+              'English': {
+                  '-1': 'Ideally use electricity now',
+                  '1': 'Normal operation',
+                  '3': 'Reduce consumption (save cost & CO2)',
+                  '4': 'Reduce consumption (prevent power shortfalls)' },
+              'Deutsch': {
+                  '-1': 'Verbrauch vorverlegen - Strom jetzt nutzen',
+                  '1': 'Normalbetrieb - Du musst nichts weiter tun',
+                  '3': 'Verbrauch reduzieren - Gemeinsam Kosten und CO2 sparen',
+                  '4': 'Verbrauch reduzieren - Strommangel verhindern' } } %}
+          {% set lang = states('input_select.stromgedacht_language') %}
+          {% set code = states('sensor.stromgedacht_status_code') %}
+          {% set mapper = texts[lang] if lang in texts else texts['English'] %}
+          {{ mapper[code] if code in mapper else texts['English'].get(code, 'N/A') }}
+
   - triggers:
       - trigger: homeassistant
         event: start
