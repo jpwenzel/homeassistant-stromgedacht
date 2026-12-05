@@ -76,7 +76,7 @@ Karten für das Dashboard:
 - [simple_lovelace_forecast.yml](simple_lovelace_forecast.yml): Tabelle der Statusabschnitte, nur mit eingebauten Karten.
 - [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): Diagramm von Residuallast und Supergrün-Schwelle für den aktuellen Tag. Benötigt die [Plotly Graph Card](https://github.com/dbuezas/lovelace-plotly-graph-card) ab Version 4 (Installation z.B. über HACS bzw. den Marketplace von Home Assistant).
 
-<img src="lovelace_status_forecast.png" alt="Status-Tabelle der Vorhersage" width="400">
+<img src="lovelace_status_forecast.png" alt="Status-Tabelle der Vorhersage" width="300">
 
 <img src="lovelace_load_forecast.png" alt="Diagramm der Lastvorhersage" width="400">
 
@@ -172,7 +172,7 @@ Dashboard cards:
 - [simple_lovelace_forecast.yml](simple_lovelace_forecast.yml): table of status segments, using built-in cards only.
 - [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): graph of residual load and supergreen threshold for the current day. Requires [Plotly Graph Card](https://github.com/dbuezas/lovelace-plotly-graph-card) version 4 or newer (installable e.g. through HACS or the Home Assistant Marketplace).
 
-<img src="lovelace_status_forecast.png" alt="Status table of the forecast" width="400">
+<img src="lovelace_status_forecast.png" alt="Status table of the forecast" width="300">
 
 <img src="lovelace_load_forecast.png" alt="Graph of the load forecast" width="400">
 
