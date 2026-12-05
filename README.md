@@ -36,7 +36,7 @@ Die API ist laut [Nutzungsbedingungen](https://www.stromgedacht.de/api-info/nutz
 
 Eine Beispiel-Karte für das Lovelace-Dashboard findest Du in der Datei [simple_lovelace_gauge.yml](simple_lovelace_gauge.yml).
 
-![Lovelace Dashboard Karte](lovelace_gauge.png)
+<img src="lovelace_gauge.png" alt="Lovelace Dashboard Karte" width="250">
 
 ### Werte des Sensors
 
@@ -74,11 +74,11 @@ Außerdem gibt es `/v1/states` für einen frei wählbaren Zeitraum (maximal 4 Ta
 Karten für das Dashboard:
 
 - [simple_lovelace_forecast.yml](simple_lovelace_forecast.yml): Tabelle der Statusabschnitte, nur mit eingebauten Karten.
-- [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): Diagramm von Residuallast und Supergrün-Schwelle für den aktuellen Tag. Benötigt [apexcharts-card](https://github.com/RomRider/apexcharts-card) (Installation z.B. über HACS).
+- [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): Diagramm von Residuallast und Supergrün-Schwelle für den aktuellen Tag. Benötigt die [Plotly Graph Card](https://github.com/dbuezas/lovelace-plotly-graph-card) ab Version 4 (Installation z.B. über HACS bzw. den Marketplace von Home Assistant).
 
-![Status-Tabelle der Vorhersage](lovelace_status_forecast.png)
+<img src="lovelace_status_forecast.png" alt="Status-Tabelle der Vorhersage" width="300">
 
-![Diagramm der Lastvorhersage](lovelace_load_forecast.png)
+<img src="lovelace_load_forecast.png" alt="Diagramm der Lastvorhersage" width="400">
 
 Die Attribute der Lastvorhersage sind größer als das Limit der Aufzeichnung (16 kB), weshalb Home Assistant eine Warnung protokolliert. Um das zu vermeiden, kannst Du den Sensor von der Aufzeichnung ausschließen:
 
@@ -142,7 +142,7 @@ Available states are:
 
 You can find a simple gauge to be used with the Lovelace dashboard in [simple_lovelace_gauge.yml](simple_lovelace_gauge.yml).
 
-![Lovelace Dashboard card](lovelace_gauge.png)
+<img src="lovelace_gauge.png" alt="Lovelace Dashboard card" width="250">
 
 ### API endpoints used
 
@@ -170,11 +170,11 @@ For this, [sensor.yml](sensor.yml) contains the sections `sensor:`, `rest_comman
 Dashboard cards:
 
 - [simple_lovelace_forecast.yml](simple_lovelace_forecast.yml): table of status segments, using built-in cards only.
-- [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): graph of residual load and supergreen threshold for the current day. Requires [apexcharts-card](https://github.com/RomRider/apexcharts-card) (installable e.g. through HACS).
+- [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): graph of residual load and supergreen threshold for the current day. Requires [Plotly Graph Card](https://github.com/dbuezas/lovelace-plotly-graph-card) version 4 or newer (installable e.g. through HACS or the Home Assistant Marketplace).
 
-![Status table of the forecast](lovelace_status_forecast.png)
+<img src="lovelace_status_forecast.png" alt="Status table of the forecast" width="300">
 
-![Graph of the load forecast](lovelace_load_forecast.png)
+<img src="lovelace_load_forecast.png" alt="Graph of the load forecast" width="400">
 
 The load forecast attributes exceed the recorder size limit (16 kB), so Home Assistant logs a warning. To avoid it, you can exclude the sensor from recording:
 
