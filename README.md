@@ -74,7 +74,7 @@ Außerdem gibt es `/v1/states` für einen frei wählbaren Zeitraum (maximal 4 Ta
 Karten für das Dashboard:
 
 - [simple_lovelace_forecast.yml](simple_lovelace_forecast.yml): Tabelle der Statusabschnitte, nur mit eingebauten Karten.
-- [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): Diagramm von Residuallast und Supergrün-Schwelle für den aktuellen Tag. Benötigt [apexcharts-card](https://github.com/RomRider/apexcharts-card) (Installation z.B. über HACS).
+- [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): Diagramm von Residuallast und Supergrün-Schwelle für den aktuellen Tag. Benötigt die [Plotly Graph Card](https://github.com/dbuezas/lovelace-plotly-graph-card) ab Version 4 (Installation z.B. über HACS bzw. den Marketplace von Home Assistant).
 
 ![Status-Tabelle der Vorhersage](lovelace_status_forecast.png)
 
@@ -170,7 +170,7 @@ For this, [sensor.yml](sensor.yml) contains the sections `sensor:`, `rest_comman
 Dashboard cards:
 
 - [simple_lovelace_forecast.yml](simple_lovelace_forecast.yml): table of status segments, using built-in cards only.
-- [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): graph of residual load and supergreen threshold for the current day. Requires [apexcharts-card](https://github.com/RomRider/apexcharts-card) (installable e.g. through HACS).
+- [simple_lovelace_forecast_graph.yml](simple_lovelace_forecast_graph.yml): graph of residual load and supergreen threshold for the current day. Requires [Plotly Graph Card](https://github.com/dbuezas/lovelace-plotly-graph-card) version 4 or newer (installable e.g. through HACS or the Home Assistant Marketplace).
 
 ![Status table of the forecast](lovelace_status_forecast.png)
 

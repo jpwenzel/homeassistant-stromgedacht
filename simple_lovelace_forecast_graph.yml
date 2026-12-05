@@ -1,35 +1,49 @@
-# Requires the custom card "apexcharts-card" (https://github.com/RomRider/apexcharts-card)
-type: custom:apexcharts-card
-header:
-  show: true
-  title: StromGedacht load forecast (MW)
-graph_span: 24h
-span:
-  start: day
-now:
-  show: true
-  label: Now
-apex_config:
-  yaxis:
-    decimalsInFloat: 0
-series:
-  - entity: sensor.stromgedacht_load_forecast
+# Requires the custom card "Plotly Graph Card" 4.x
+# (https://github.com/dbuezas/lovelace-plotly-graph-card)
+type: custom:plotly-graph
+title: StromGedacht load forecast (MW)
+hours_to_show: current_day
+# Redraws every 5 minutes to move the "Now" line and pick up new forecast values.
+refresh_interval: 300
+# The traces read the sensor attributes directly (entity: ""), not the history:
+# the attributes are too large to be recorded.
+entities:
+  - entity: ""
     name: Residual load
-    type: line
-    color: orange
-    stroke_width: 2
-    extend_to: false
-    show:
-      legend_value: false
-    data_generator: |
-      return entity.attributes.residualLoad.map((entry) => [new Date(entry.dateTime).getTime(), entry.value]);
-  - entity: sensor.stromgedacht_load_forecast
+    unit_of_measurement: MW
+    line:
+      color: orange
+      width: 2
+      shape: linear
+    x: $ex hass.states['sensor.stromgedacht_load_forecast']?.attributes.residualLoad?.map(e => new Date(e.dateTime)) ?? []
+    "y": $ex hass.states['sensor.stromgedacht_load_forecast']?.attributes.residualLoad?.map(e => e.value) ?? []
+  - entity: ""
     name: Supergreen threshold
-    type: line
-    color: lawngreen
-    stroke_width: 2
-    extend_to: false
-    show:
-      legend_value: false
-    data_generator: |
-      return entity.attributes.superGreenThreshold.map((entry) => [new Date(entry.dateTime).getTime(), entry.value]);
+    unit_of_measurement: MW
+    line:
+      color: lawngreen
+      width: 2
+      shape: linear
+    x: $ex hass.states['sensor.stromgedacht_load_forecast']?.attributes.superGreenThreshold?.map(e => new Date(e.dateTime)) ?? []
+    "y": $ex hass.states['sensor.stromgedacht_load_forecast']?.attributes.superGreenThreshold?.map(e => e.value) ?? []
+  - entity: ""
+    name: Now
+    yaxis: y9
+    showlegend: false
+    hoverinfo: skip
+    line:
+      color: deepskyblue
+      width: 1
+      dash: dot
+    x: $ex [new Date(), new Date()]
+    "y": [0, 1]
+    mode: lines+text
+    text: ["", Now]
+    textposition: bottom right
+layout:
+  yaxis:
+    tickformat: d
+  yaxis9:
+    visible: false
+    fixedrange: true
+    range: [0, 1]
