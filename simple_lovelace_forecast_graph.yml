@@ -1,7 +1,7 @@
 # Requires the custom card "Plotly Graph Card" 4.x
 # (https://github.com/dbuezas/lovelace-plotly-graph-card)
 type: custom:plotly-graph
-title: StromGedacht load forecast (MW)
+title: StromGedacht load forecast
 hours_to_show: current_day
 # Redraws every 5 minutes to move the "Now" line and pick up new forecast values.
 refresh_interval: 300
