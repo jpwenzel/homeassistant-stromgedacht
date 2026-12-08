@@ -19,7 +19,7 @@ sensor:
     platform: rest
     resource_template: >-
       {% set zip = states('input_text.stromgedacht_zip_code') if states('input_text.stromgedacht_zip_code') is match('^[0-9]{5}$') else '76131' %}
-      https://api.stromgedacht.de/v1/forecast?zip={{ zip }}&from={{ utcnow().strftime('%Y-%m-%dT00:00:00Z') }}&to={{ (utcnow() + timedelta(days=1)).strftime('%Y-%m-%dT23:45:00Z') }}
+      https://api.stromgedacht.de/v1/forecast?zip={{ zip }}&from={{ utcnow().strftime('%Y-%m-%dT00:00:00Z') }}&to={{ (utcnow() + timedelta(days=1)).strftime('%Y-%m-%dT%H:%M:%SZ') }}
     # Fallback only; the automation below does the regular updates.
     scan_interval: 86400
     headers:
