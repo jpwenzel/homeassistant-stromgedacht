@@ -14,12 +14,14 @@ sensor:
   # Forecast series (MW) for today and tomorrow (UTC); state = current residual load.
   # Refreshed once a day by the automation at the end of this file, shortly after
   # the API publishes the next day's forecast at 18:00 local time.
+  # The API refuses a window reaching into tomorrow before that (HTTP 400), so the end
+  # is local 23:45 today before 18:00 and now + 1 day from 18:00 on.
   - name: StromGedacht load forecast
     unique_id: stromgedacht_load_forecast
     platform: rest
     resource_template: >-
       {% set zip = states('input_text.stromgedacht_zip_code') if states('input_text.stromgedacht_zip_code') is match('^[0-9]{5}$') else '76131' %}
-      https://api.stromgedacht.de/v1/forecast?zip={{ zip }}&from={{ utcnow().strftime('%Y-%m-%dT00:00:00Z') }}&to={{ (utcnow() + timedelta(days=1)).strftime('%Y-%m-%dT%H:%M:%SZ') }}
+      https://api.stromgedacht.de/v1/forecast?zip={{ zip }}&from={{ utcnow().strftime('%Y-%m-%dT00:00:00Z') }}&to={% if now().hour >= 18 %}{{ (utcnow() + timedelta(days=1)).strftime('%Y-%m-%dT%H:%M:%SZ') }}{% else %}{{ as_timestamp(now().replace(hour=23, minute=45, second=0, microsecond=0)) | timestamp_custom('%Y-%m-%dT%H:%M:%SZ', false) }}{% endif %}
     # Fallback only; the automation below does the regular updates.
     scan_interval: 86400
     headers:
